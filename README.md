@@ -124,7 +124,7 @@ Regex-based audit without putting real names in a public repository:
 ```bash
 ./scripts/audit-git-history-privacy.sh \
   --pattern 'Nguyễn[[:space:]]+[[:upper:]][^,;]{1,60}' \
-  --allow-email '^[^@]+@users\\.noreply\\.github\\.com$'
+  --allow-email '^([^@]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
 ```
 
 The script exits with status `1` when it finds a possible match, allowing GitHub Actions to block a build or deployment.
@@ -193,7 +193,7 @@ Contributions are welcome, especially improvements to offline reliability, mobil
    node --check service-worker.js
    ./scripts/audit-git-history-privacy.sh \
      --pattern 'Nguyễn[[:space:]]+[[:upper:]][^,;]{1,60}' \
-     --allow-email '^[^@]+@users\.noreply\.github\.com$'
+     --allow-email '^([^@]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
    ```
 
 5. Test offline behavior, service-worker updates, QR scanning, backup/restore, and report export when the change affects those areas.
