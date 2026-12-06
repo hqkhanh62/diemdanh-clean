@@ -43,7 +43,7 @@ jobs:
           # the anonymization step above is the exact roster check.
           ./scripts/audit-git-history-privacy.sh \
             --pattern '(^|[^[:alpha:]])(Nguyễn|Trần|Lê|Phạm|Hoàng|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Đoàn|Trịnh|Phan|Dương|Mai|Đinh|Tạ|Cao|Lý)[[:space:]]+[[:upper:]][^,;]{1,60}' \
-            --allow-email '^[^@]+@users\.noreply\.github\.com$'
+            --allow-email '^([^@]+@users\.noreply\.github\.com|noreply@github\.com|noreply@anthropic\.com)$'
 
       - name: Build static site
         shell: bash
