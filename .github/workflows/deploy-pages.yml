@@ -1,0 +1,76 @@
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Create privacy-safe snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/push-github-anonymized.sh
+          ./scripts/push-github-anonymized.sh --dry-run --output-dir sanitized
+
+      - name: Audit Git history for names and emails
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/audit-git-history-privacy.sh
+          # Do not commit a real-name denylist to this public repository.
+          # This heuristic catches common Vietnamese full-name patterns;
+          # the anonymization step above is the exact roster check.
+          ./scripts/audit-git-history-privacy.sh \
+            --pattern '(^|[^[:alpha:]])(Nguyễn|Trần|Lê|Phạm|Hoàng|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Đoàn|Trịnh|Phan|Dương|Mai|Đinh|Tạ|Cao|Lý)[[:space:]]+[[:upper:]][^,;]{1,60}' \
+            --allow-email '^[^@]+@users\.noreply\.github\.com$'
+
+      - name: Build static site
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          cp sanitized/index.html sanitized/app.js sanitized/styles.css sanitized/logo.svg sanitized/manifest.webmanifest sanitized/service-worker.js sanitized/manus-routes.json dist/
+          cat > dist/version.json <<EOF
+          {
+            "commit": "${GITHUB_SHA}",
+            "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "source": "github-actions"
+          }
+          EOF
+          touch dist/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

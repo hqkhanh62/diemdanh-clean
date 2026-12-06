@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#3157d5" />
+  <title>Dashboard điểm danh cuộc họp</title>
+  <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css?v=19" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><img src="./logo.svg" alt="" /><div><strong>Điểm danh</strong><span>Sổ theo dõi cuộc họp</span></div></div>
+      <div class="topbar-actions"><button class="install-button" id="install-btn" hidden>＋ Cài ứng dụng</button><button class="update-button" id="check-update-btn" title="Kiểm tra phiên bản mới" aria-label="Kiểm tra cập nhật">↻ Cập nhật</button><button class="admin-button" id="admin-btn">⚙ Admin</button><div class="topbar-note"><span class="live-dot"></span> Lưu tự động trên thiết bị</div></div>
+    </header>
+
+    <main>
+      <div class="update-notice" id="update-notice" role="status" aria-live="polite" hidden><div><strong>Đã có phiên bản mới</strong><span id="update-notice-detail">Có cập nhật từ GitHub.</span></div><button class="button primary-button" id="apply-update-btn">Cập nhật ngay</button></div>
+      <section class="hero">
+        <div><p class="eyebrow">BẢNG ĐIỀU KHIỂN</p><h1>Điểm danh cuộc họp</h1><p class="muted">Theo dõi nhanh tình hình tham dự và cập nhật trạng thái thành viên ngay trên bảng.</p></div>
+        <div class="date-control"><label for="attendance-date">Ngày điểm danh</label><input id="attendance-date" type="date" /></div>
+      </section>
+
+      <section class="metrics" aria-label="Tổng quan điểm danh">
+        <article class="metric-card primary"><div class="metric-icon">◎</div><div><span>Tổng số</span><strong id="total-count">45</strong></div><small>thành viên tham dự</small></article>
+        <article class="metric-card present"><div class="metric-icon">✓</div><div><span>Có mặt</span><strong id="present-count">0</strong></div><small id="present-percent">0% tổng số</small></article>
+        <article class="metric-card absent"><div class="metric-icon">×</div><div><span>Vắng</span><strong id="absent-count">0</strong></div><small>cần theo dõi</small></article>
+        <article class="metric-card late"><div class="metric-icon">◷</div><div><span>Đi muộn</span><strong id="late-count">0</strong></div><small>đã ghi nhận</small></article>
+        <article class="metric-card leave"><div class="metric-icon">—</div><div><span>Nghỉ phép</span><strong id="leave-count">0</strong></div><small>có lý do</small></article>
+      </section>
+
+      <section class="insights-grid">
+        <article class="panel progress-panel"><div class="panel-heading"><div><p class="eyebrow">TIẾN ĐỘ</p><h2>Tỷ lệ có mặt</h2></div><strong class="big-percent" id="attendance-rate">0%</strong></div><div class="progress-track"><div id="attendance-progress" class="progress-fill"></div></div><div class="progress-meta"><span id="progress-label">Chưa có dữ liệu điểm danh</span><span id="marked-count">0/45 đã cập nhật</span></div><div class="chart" id="status-chart"></div></article>
+        <article class="panel"><div class="panel-heading"><div><p class="eyebrow">CẦN XỬ LÝ</p><h2>Chưa điểm danh</h2></div><span class="count-badge" id="unmarked-count">22</span></div><div id="unmarked-list" class="unmarked-list"></div></article>
+      </section>
+
+      <section class="panel roster-panel">
+        <div class="roster-head"><div><p class="eyebrow">THÀNH VIÊN CUỘC HỌP</p><h2>Cập nhật tham dự</h2><span id="save-status" class="save-status" aria-live="polite"></span></div><div class="export-actions"><button class="button scan" id="scan-qr-btn">▣&nbsp; Quét QR</button><button class="button secondary" id="export-btn">↓&nbsp; CSV</button><button class="button excel" id="export-excel-btn">▣&nbsp; Excel</button><button class="button pdf" id="export-pdf-btn">▤&nbsp; PDF</button></div></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="Tìm theo tên..." /></div><div class="bulk-controls"><span id="selected-label">0 đã chọn</span><select id="bulk-select" aria-label="Cập nhật hàng loạt"><option value="">Đánh dấu hàng loạt...</option><option value="present">Có mặt</option><option value="absent">Vắng</option><option value="late">Đi muộn</option><option value="leave">Nghỉ phép</option><option value="unmarked">Bỏ trạng thái</option></select></div></div>
+        <div class="table-wrap"><table><thead><tr><th class="check-col"><input type="checkbox" id="select-all" aria-label="Chọn tất cả" /></th><th>STT</th><th>Mã thành viên</th><th class="action-col"><div class="action-heading"><span>Cập nhật nhanh</span></div></th><th class="status-col"><div class="status-heading"><span>Trạng thái</span><select id="filter-select" aria-label="Lọc danh sách theo trạng thái"><option value="all">Tất cả</option><option value="unmarked">Chưa điểm danh</option><option value="present">Có mặt</option><option value="absent">Vắng</option><option value="late">Đi muộn</option><option value="leave">Nghỉ phép</option></select></div></th></tr></thead><tbody id="roster-body"></tbody></table><div id="empty-state" class="empty-state" hidden>Không tìm thấy người phù hợp với bộ lọc hiện tại.</div></div>
+      </section>
+      <p class="footer-note">Dữ liệu được lưu riêng theo từng ngày trên trình duyệt này. File nguồn ban đầu gồm 45 thành viên, chưa có lịch sử tham dự.</p>
+    </main>
+  </div>
+  <section id="print-report" aria-hidden="true"></section>
+  <div class="qr-modal" id="qr-modal" hidden>
+    <div class="qr-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+      <div class="qr-dialog-head"><div><p class="eyebrow">TỰ ĐIỂM DANH</p><h2 id="qr-title">Quét mã QR thành viên</h2></div><button class="qr-close" id="qr-close-btn" aria-label="Đóng">×</button></div>
+      <div class="qr-reader"><video id="qr-video" autoplay playsinline muted></video><div class="qr-frame"><span></span></div><div class="qr-reader-placeholder" id="qr-placeholder">Đang chuẩn bị camera...</div></div>
+      <p class="qr-status" id="qr-status">Đưa mã QR thành viên vào khung quét.</p>
+      <div class="qr-manual"><label for="qr-code-input">Không dùng được camera?</label><div><input id="qr-code-input" placeholder="Nhập mã, ví dụ: DD:1" /><button class="button secondary" id="qr-manual-btn">Xác nhận</button></div></div>
+      <p class="qr-help">Mã QR cần chứa mã thành viên dạng <strong>DD:1</strong> hoặc chỉ số <strong>1</strong> tương ứng STT trong danh sách.</p>
+    </div>
+  </div>
+  <div class="admin-modal" id="admin-modal" hidden>
+    <div class="admin-dialog" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+      <div class="admin-dialog-head"><div><p class="eyebrow">QUẢN TRỊ CỤC BỘ</p><h2 id="admin-title">Tài khoản Admin</h2></div><button class="qr-close" id="admin-close-btn" aria-label="Đóng">×</button></div>
+      <section id="admin-login-panel">
+        <p class="admin-intro" id="admin-login-intro">Thiết lập mật khẩu Admin trên thiết bị này để được phép thêm, sửa hoặc xóa thành viên.</p>
+        <form id="admin-login-form"><label for="admin-password">Mật khẩu</label><input id="admin-password" type="password" minlength="8" autocomplete="new-password" required><label id="admin-confirm-label" for="admin-password-confirm">Nhập lại mật khẩu</label><input id="admin-password-confirm" type="password" minlength="8" autocomplete="new-password"><button class="button primary-button" type="submit" id="admin-submit-btn">Thiết lập mật khẩu</button></form>
+        <p class="admin-status" id="admin-login-status"></p>
+      </section>
+      <section id="admin-manage-panel" hidden>
+        <div class="admin-toolbar"><button class="button secondary" id="backup-export-btn">↓ Sao lưu JSON</button><button class="button secondary" id="backup-import-btn">↑ Khôi phục JSON</button><input type="file" id="backup-file-input" accept="application/json,.json" hidden><button class="button subtle" id="admin-logout-btn">Đăng xuất</button></div>
+        <p class="admin-intro">Thay đổi danh sách sẽ áp dụng cho các ngày điểm danh trên thiết bị này. ID QR cũ được giữ nguyên khi sửa tên.</p>
+        <div class="admin-add-row"><input id="new-member-name" placeholder="Tên thành viên mới"><button class="button primary-button" id="add-member-btn">＋ Thêm thành viên</button></div>
+        <div class="admin-roster-list" id="admin-roster-list"></div>
+        <button class="button primary-button save-roster-btn" id="save-roster-btn">Lưu thay đổi danh sách</button>
+        <p class="admin-status" id="admin-manage-status"></p>
+      </section>
+    </div>
+  </div>
+  <script src="./app.js?v=19"></script>
+</body>
+</html>

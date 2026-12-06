@@ -1,0 +1,15 @@
+{
+  "name": "Điểm danh cuộc họp",
+  "short_name": "Điểm danh",
+  "description": "Dashboard quản lý thành viên tham dự cuộc họp, hoạt động offline.",
+  "lang": "vi-VN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f7fb",
+  "theme_color": "#3157d5",
+  "icons": [
+    { "src": "./logo.svg", "sizes": "256x256", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
