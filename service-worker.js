@@ -1,4 +1,4 @@
-const CACHE_NAME = 'diem-danh-cuoc-hop-v19';
+const CACHE_NAME = 'diem-danh-cuoc-hop-v20';
 const APP_SHELL = [
   './',
   './index.html',
