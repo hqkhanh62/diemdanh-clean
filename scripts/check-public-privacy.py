@@ -16,7 +16,7 @@ TEXT_FILES = [
     ROOT / "manifest.webmanifest",
 ]
 PHONE = re.compile(r"(?<!\d)(?:\+?84|0)(?:[ .()-]?\d){9,10}(?!\d)")
-NATIONAL_ID = re.compile(r"(?<!\d)(?:\d[ .-]?){8}\d|(?:\d[ .-]?){11}\d(?!\d)")
+NATIONAL_ID = re.compile(r"(?<!\\d)(?:\\d[ .-]?){8}\\d(?![\\d-])|(?<!\\d)(?:\\d[ .-]?){11}\\d(?![\\d-])")
 ROSTER = re.compile(r"const\s+defaultPeople\s*=\s*(\[.*?\]);", re.S)
 
 app_path = ROOT / "app.js"
