@@ -1,0 +1,67 @@
+name: Build Attendance Dashboard
+
+on:
+  push:
+    branches:
+      - feature/attendance-dashboard-pro-mvp
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: attendance-dashboard-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and package PWA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate JavaScript
+        run: node --check app.js
+
+      - name: Validate required PWA files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s app.js
+          test -s styles.css
+          test -s manifest.webmanifest
+          test -s service-worker.js
+          echo "Required PWA files are present."
+
+      - name: Package web application
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist
+          cp index.html app.js styles.css logo.svg manifest.webmanifest service-worker.js manus-routes.json dist/
+          cat > dist/build-info.json <<EOF
+          {
+            "commit": "${GITHUB_SHA}",
+            "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "workflow": "Build Attendance Dashboard"
+          }
+          EOF
+          touch dist/.nojekyll
+          cd dist
+          zip -qr ../attendance-dashboard-pwa.zip .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: attendance-dashboard-pwa
+          path: attendance-dashboard-pwa.zip
+          if-no-files-found: error
+          retention-days: 14
